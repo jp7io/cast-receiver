@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Cast POC Receiver</title>
+  <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; background: #000; }
+    iframe { border: 0; width: 100%; height: 100%; background: #000; }
+    .splash {
+      position: absolute; inset: 0; display: flex; align-items: center;
+      justify-content: center; color: #888; font-family: sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <div class="splash">Waiting for sender…</div>
+  <iframe id="stage" style="display:none" srcdoc=""></iframe>
+
+  <script>
+    const NAMESPACE = 'urn:x-cast:io.jp7.castpoc';
+    const context = cast.framework.CastReceiverContext.getInstance();
+    const stage = document.getElementById('stage');
+    const splash = document.querySelector('.splash');
+
+    context.addCustomMessageListener(NAMESPACE, (event) => {
+      const data = event.data || {};
+      if (data.type === 'showHtml' && typeof data.html === 'string') {
+        stage.srcdoc = data.html;
+        stage.style.display = 'block';
+        splash.style.display = 'none';
+      }
+    });
+
+    const options = new cast.framework.CastReceiverOptions();
+    options.disableIdleTimeout = true; // keep receiver alive even without media
+    context.start(options);
+  </script>
+</body>
+</html>
